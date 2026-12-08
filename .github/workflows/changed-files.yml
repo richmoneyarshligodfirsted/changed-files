@@ -1,5 +1,5 @@
 
-name: Detect Changed Files
+name: Changed Files - Project Automation
 
 on:
   push:
@@ -13,23 +13,29 @@ permissions:
   pull-requests: read
 
 jobs:
-  changed-files:
-    runs-on: windows-latest
+  detect:
+    name: Detect Project Changes
+    runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout repository
+      - name: Checkout project
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
-      - name: Detect changed files
+      - name: Run My Changed Files Action
         id: changed-files
-        uses: tj-actions/changed-files@9426d40962ed5378910ee2e21d5f8c6fcbf2dd96 # v47.0.6
+        uses: ./
 
-      - name: Display changed files
-        shell: pwsh
+      - name: Report detected changes
         env:
-          CHANGED_FILES: ${{ steps.changed-files.outputs.all_changed_files }}
+          ALL_FILES: ${{ steps.changed-files.outputs.all_changed_files }}
+          ADDED: ${{ steps.changed-files.outputs.added_files }}
+          MODIFIED: ${{ steps.changed-files.outputs.modified_files }}
+          DELETED: ${{ steps.changed-files.outputs.deleted_files }}
         run: |
-          Write-Host "Files changed:"
-          Write-Host $env:CHANGED_FILES
+          echo "PROJECT CHANGE REPORT"
+          echo "All changed files: $ALL_FILES"
+          echo "Added files: $ADDED"
+          echo "Modified files: $MODIFIED"
+          echo "Deleted files: $DELETED"
